@@ -1,13 +1,15 @@
 /** Editor für die Notizen
- * @param {HtmlElement} noteEditorContainer
+ * @param {HtmlElement} appContainer
  * @param {Object} options
  * @param {Function} options.onSave
  * @param {Function} options.onDelete
  */
-export function renderNoteEditor(noteEditorContainer, { onSave, onDelete }) {
+let selectedId = null;
+
+export function renderNoteEditor(appContainer, { onSave, onDelete }) {
   const noteEditor = document.createElement("div");
   noteEditor.className = "note-editor";
-  noteEditorContainer.appendChild(noteEditor);
+  appContainer.appendChild(noteEditor);
 
   const noteEditorHeader = document.createElement("div");
   noteEditorHeader.className = "note-editor-header";
@@ -37,5 +39,16 @@ export function renderNoteEditor(noteEditorContainer, { onSave, onDelete }) {
   noteEditorDeleteBtn.onclick = () => onDelete();
   noteEditorHeader.appendChild(noteEditorDeleteBtn);
 
-  return noteEditor;
+  const noteEditorApi = {
+    selectedId: null,
+    SetSelectedNote: (note) => {
+      if (note) {
+        noteEditorApi.selectedId = note.id;
+        noteEditorTitle.value = note.title;
+        noteEditorContent.value = note.noteContent;
+      }
+    },
+  };
+
+  return noteEditorApi;
 }

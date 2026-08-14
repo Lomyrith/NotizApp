@@ -3,7 +3,7 @@ import { renderNoteEditor } from "./Controls/noteEditor.js";
 
 let selectedNoteId = null;
 
-let myNotes = [
+const defaultNotes = [
   {
     id: "1",
     title: "Einkaufsliste",
@@ -18,10 +18,17 @@ let myNotes = [
   },
 ];
 
-document.addEventListener("DOMContentLoaded", () => {
-  const sidebarContainer = document.getElementById("appContainer");
+let myNotes =
+  JSON.parse(localStorage.getItem("myNotes") || "null") || defaultNotes;
 
-  const sidebar = renderSidebar(sidebarContainer, {
+function saveNotes() {
+  localStorage.setItem("myNotes", JSON.stringify(myNotes));
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const appContainer = document.getElementById("appContainer");
+
+  const sidebar = renderSidebar(appContainer, {
     onCreateNote: () => {
       myNotes.push({
         id: crypto.randomUUID(),
@@ -29,41 +36,36 @@ document.addEventListener("DOMContentLoaded", () => {
         createdAt: new Date().toISOString(),
       });
       sidebar.setNotes(myNotes);
-    },
-    onSelectNote: (noteId) => {
-      console.log("Note selected:", noteId);
-      markNoteID(noteId);
+      saveNotes();
     },
   });
 
   sidebar.setNotes(myNotes);
 
-  const editor = renderNoteEditor(sidebarContainer, {
+  const editor = renderNoteEditor(appContainer, {
     onSave: (title, content) => {
-      sidebar.setNotes([
-        ...myNotes,
-        {
-          id: crypto.randomUUID(),
-          title,
-          createdAt: new Date().toISOString(),
-          noteContent: content,
-        },
-      ]);
+      console.log("onSave", title, content);
+      const existingNote = myNotes.find(
+        (note) => note.id === editor.selectedId,
+      );
+      console.log(existingNote);
+      if (existingNote) {
+        existingNote.title = title;
+        existingNote.noteContent = content;
+      }
+      sidebar.setNotes(myNotes);
+
+      localStorage.setItem("myNotes", JSON.stringify(myNotes));
     },
     onDelete: () => {
-      sidebar.setNotes(myNotes.filter((note) => note.id !== editor.id));
+      myNotes = myNotes.filter((note) => note.id !== editor.selectedId);
+      sidebar.setNotes(myNotes);
+      saveNotes();
     },
   });
+
+  sidebar.onSelectNote = (noteId) => {
+    const selectedNote = myNotes.find((note) => note.id === noteId);
+    editor.SetSelectedNote(selectedNote);
+  };
 });
-
-function markNoteID(noteId) {
-  const previous = selectedNoteId
-    ? document.getElementById(`sidebar-note-item-${selectedNoteId}`)
-    : null;
-  const next = document.getElementById(`sidebar-note-item-${noteId}`);
-
-  previous?.classList.remove("selected");
-  next?.classList.add("selected");
-
-  selectedNoteId = noteId;
-}

@@ -5,6 +5,12 @@
   --selectedItemBackgroundColor: #9ddefc;
 }
 
+#appContainer {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+}
+
 .sidebarContainer {
   width: 16.6rem;
   height: 100vh;

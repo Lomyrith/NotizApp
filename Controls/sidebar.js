@@ -13,7 +13,7 @@ function createElement(tag, className, textContent = "") {
  * @param {Function} options.onSelectNote - Callback, wenn eine Notiz ausgewählt wird
  */
 export function renderSidebar(container, { onCreateNote, onSelectNote }) {
-  container.innerHTML = ""; // Container leeren
+  container.innerHTML = "";
 
   const sidebarContainer = createElement("div", "sidebarContainer");
   container.appendChild(sidebarContainer);
@@ -37,12 +37,8 @@ export function renderSidebar(container, { onCreateNote, onSelectNote }) {
   sortContainer.appendChild(sortSelect);
   createSidebarHeader.appendChild(sortContainer);
 
-  const createBtn = createElement(
-    "button",
-    "btn-create-new-note",
-    "+ Neue Notiz",
-  );
-  createBtn.onclick = () => onCreateNote();
+  const createBtn = createElement("button", "btn-create-new-note", "+ Neue Notiz");
+  createBtn.onclick = () => onCreateNote?.();
   createSidebarHeader.appendChild(createBtn);
 
   const listElement = createElement("ul", "note-list");
@@ -50,58 +46,53 @@ export function renderSidebar(container, { onCreateNote, onSelectNote }) {
 
   let currentNotes = [];
 
+  const sidebarApi = {
+    onSelectNote: onSelectNote ?? null,
+    setNotes(notesList) {
+      currentNotes = Array.isArray(notesList) ? notesList : [];
+      updateList();
+    },
+    getNotes() {
+      return currentNotes;
+    },
+  };
+
   function updateList() {
     listElement.innerHTML = "";
     const sortBy = sortSelect.value;
 
-    // Kopie der Notizen sortieren
     const sortedNotes = [...currentNotes].sort((a, b) => {
       if (sortBy === "name") {
-        return a.title.localeCompare(b.title);
-      } else if (sortBy === "dateDown") {
-        // 'date' (Neueste zuerst)
-        return new Date(b.createdAt) - new Date(a.createdAt);
-      } else {
-        // 'date' (ältestes zuerst)
-        return new Date(a.createdAt) - new Date(b.createdAt);
+        return (a.title || "").localeCompare(b.title || "");
       }
+      if (sortBy === "dateDown") {
+        return new Date(b.createdAt) - new Date(a.createdAt);
+      }
+      return new Date(a.createdAt) - new Date(b.createdAt);
     });
 
     sortedNotes.forEach((note) => {
       const noteItem = createElement("div", "note-item");
       noteItem.id = `sidebar-note-item-${note.id}`;
-      const titleSpan = createElement(
-        "span",
-        "note-item-title",
-        note.title || "N/A",
-      );
+      const titleSpan = createElement("span", "note-item-title", note.title || "N/A");
       const dateSpan = createElement(
         "span",
         "note-item-date",
         new Date(note.createdAt).toLocaleDateString(),
       );
       const noteContent = createElement("div", "note-item-content");
-      noteContent.innerHTML = note.noteContent;
+      noteContent.innerHTML = note.noteContent || "";
 
       noteItem.appendChild(titleSpan);
       noteItem.appendChild(noteContent);
       noteItem.appendChild(dateSpan);
 
-      noteItem.onclick = () => onSelectNote(note.id);
+      noteItem.onclick = () => sidebarApi.onSelectNote?.(note.id);
       listElement.appendChild(noteItem);
     });
   }
 
   sortSelect.onchange = () => updateList();
 
-  return {
-    /**
-     * Setzt die Liste der Notizen neu und rendert die Sidebar neu
-     * @param {Array} notesList - Array von Notiz-Objekten [{id, title, createdAt, ...}]
-     */
-    setNotes(notesList) {
-      currentNotes = notesList;
-      updateList();
-    },
-  };
+  return sidebarApi;
 }
