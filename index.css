@@ -2,6 +2,7 @@
   --fontFamily: Arial, Helvetica, sans-serif;
   --btnBackgroundColor: #16a34a;
   --hoverPrimaraColor: #13aaf0;
+  --selectedItemBackgroundColor: #9ddefc;
 }
 
 .sidebarContainer {
@@ -49,10 +50,21 @@
   gap: 1rem;
   padding: 0.5rem;
   border-radius: 0.5rem;
+
   cursor: pointer;
   border: 1px solid #ccc;
 }
+.note-item.selected {
+  background-color: #f5f5f5;
+  border-color: var(--hoverPrimaraColor);
+}
+
+.note-item.selected {
+  background-color: var(--selectedItemBackgroundColor);
+}
+
 .note-item-header {
+  background-color: transparent;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -61,14 +73,18 @@
 }
 .note-item-title {
   font-size: 1.2rem;
+  background-color: transparent;
 }
 .note-item-content {
+  background-color: transparent;
+
   width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .note-item-date {
+  background-color: transparent;
   font-size: 0.8rem;
   width: 100%;
   text-align: right;

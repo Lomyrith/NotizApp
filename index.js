@@ -1,6 +1,8 @@
 import { renderSidebar } from "./Controls/sidebar.js";
 import { renderNoteEditor } from "./Controls/noteEditor.js";
 
+let selectedNoteId = null;
+
 let myNotes = [
   {
     id: "1",
@@ -30,6 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     onSelectNote: (noteId) => {
       console.log("Note selected:", noteId);
+      markNoteID(noteId);
     },
   });
 
@@ -52,3 +55,15 @@ document.addEventListener("DOMContentLoaded", () => {
     },
   });
 });
+
+function markNoteID(noteId) {
+  const previous = selectedNoteId
+    ? document.getElementById(`sidebar-note-item-${selectedNoteId}`)
+    : null;
+  const next = document.getElementById(`sidebar-note-item-${noteId}`);
+
+  previous?.classList.remove("selected");
+  next?.classList.add("selected");
+
+  selectedNoteId = noteId;
+}

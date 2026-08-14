@@ -68,8 +68,8 @@ export function renderSidebar(container, { onCreateNote, onSelectNote }) {
     });
 
     sortedNotes.forEach((note) => {
-      const li = createElement("li", "note-item");
-
+      const noteItem = createElement("div", "note-item");
+      noteItem.id = `sidebar-note-item-${note.id}`;
       const titleSpan = createElement(
         "span",
         "note-item-title",
@@ -83,12 +83,12 @@ export function renderSidebar(container, { onCreateNote, onSelectNote }) {
       const noteContent = createElement("div", "note-item-content");
       noteContent.innerHTML = note.noteContent;
 
-      li.appendChild(titleSpan);
-      li.appendChild(noteContent);
-      li.appendChild(dateSpan);
+      noteItem.appendChild(titleSpan);
+      noteItem.appendChild(noteContent);
+      noteItem.appendChild(dateSpan);
 
-      li.onclick = () => onSelectNote(note.id);
-      listElement.appendChild(li);
+      noteItem.onclick = () => onSelectNote(note.id);
+      listElement.appendChild(noteItem);
     });
   }
 
