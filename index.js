@@ -2,7 +2,7 @@ import { renderSidebar } from "./Controls/sidebar.js";
 import { renderNoteEditor } from "./Controls/noteEditor.js";
 
 let selectedNoteId = null;
-
+//Todo Next: check LocalStorage + If Delete select next Node
 const defaultNotes = [
   {
     id: "1",
@@ -30,13 +30,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const sidebar = renderSidebar(appContainer, {
     onCreateNote: () => {
-      myNotes.push({
+      let newNode = {
         id: crypto.randomUUID(),
         title: "Neue Notiz",
         createdAt: new Date().toISOString(),
-      });
+      };
+
+      myNotes.push(newNode);
       sidebar.setNotes(myNotes);
       saveNotes();
+      sidebar.onSelectNote(newNode.id);
     },
   });
 
@@ -65,7 +68,22 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   sidebar.onSelectNote = (noteId) => {
+    console.log("Todo: einfärben onSelectNote", noteId);
     const selectedNote = myNotes.find((note) => note.id === noteId);
     editor.SetSelectedNote(selectedNote);
+    setSelectedBackgroundColor(noteId);
   };
 });
+
+function setSelectedBackgroundColor(noteId) {
+  const noteItem = document.getElementById(`sidebar-note-item-${noteId}`);
+  noteItem.classList.add("selected");
+
+  if (selectedNoteId) {
+    const selectedNoteItem = document.getElementById(
+      `sidebar-note-item-${selectedNoteId}`,
+    );
+    selectedNoteItem.classList.remove("selected");
+  }
+  selectedNoteId = noteId;
+}
