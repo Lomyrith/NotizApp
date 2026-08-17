@@ -19,6 +19,8 @@ export function renderNoteEditor(appContainer, { onSave, onDelete }) {
   noteEditorTitle.type = "text";
   noteEditorTitle.placeholder = "Titel";
   noteEditorTitle.className = "note-editor-title";
+  noteEditorTitle.id = "note-editor-title";
+  noteEditorHeader.tabIndex = 1;
   noteEditorHeader.appendChild(noteEditorTitle);
 
   const noteEditorContent = document.createElement("textarea");
@@ -28,6 +30,7 @@ export function renderNoteEditor(appContainer, { onSave, onDelete }) {
 
   const noteEditorSaveBtn = document.createElement("button");
   noteEditorSaveBtn.className = "note-editor-save-btn";
+  noteEditorSaveBtn.id = "note-editor-save-btn";
   noteEditorSaveBtn.textContent = "Speichern";
   noteEditorSaveBtn.onclick = () =>
     onSave(noteEditorTitle.value, noteEditorContent.value);

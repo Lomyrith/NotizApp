@@ -23,6 +23,7 @@ export function renderSidebar(container, { onCreateNote, onSelectNote }) {
 
   const sortContainer = createElement("div", "sort-controls");
   const sortSelect = createElement("select", "sort-select");
+  let sortedNotes = [];
 
   const optionDateDown = createElement("option", "", "Datum (↓)");
   optionDateDown.value = "dateDown";
@@ -53,22 +54,49 @@ export function renderSidebar(container, { onCreateNote, onSelectNote }) {
   const sidebarApi = {
     onSelectNote: null, // Wird in index.js befüllt
     setNotes(notesList) {
+      console.log("setNotes ausgeführt", notesList);
       currentNotes = notesList;
       updateList();
     },
-    selectNote(noteId) {
-      selectedNoteId = noteId;
-      sidebarApi.onSelectNote?.(noteId);
-    },
     myNotes: listElement,
+    afterDeletedNote(deletedNoteId, updatedNotesList) {
+      let targetIndex = sortedNotes.findIndex((n) => n.id === deletedNoteId);
+
+      currentNotes = updatedNotesList;
+      updateList();
+
+      if (!sortedNotes || sortedNotes.length === 0) {
+        console.log("Keine Notizen mehr vorhanden.");
+        return;
+      }
+
+      if (targetIndex >= sortedNotes.length) {
+        targetIndex = sortedNotes.length - 1;
+      }
+      if (targetIndex < 0) targetIndex = 0;
+
+      const nextNote = sortedNotes[targetIndex];
+
+      if (nextNote && nextNote.id !== undefined) {
+        sidebarApi.onSelectNote?.(nextNote.id);
+
+        setTimeout(() => {
+          const item = document.getElementById(
+            `sidebar-note-item-${nextNote.id}`,
+          );
+          item?.scrollIntoView({ block: "nearest" });
+        }, 50);
+      }
+    },
   };
 
-  function updateList() {
+  function updateList(reSelect = false) {
+    console.log("updateList");
     listElement.innerHTML = "";
     const sortBy = sortSelect.value;
 
     // Kopie der Notizen sortieren
-    const sortedNotes = [...currentNotes].sort((a, b) => {
+    sortedNotes = [...currentNotes].sort((a, b) => {
       if (sortBy === "name") {
         return a.title.localeCompare(b.title);
       } else if (sortBy === "dateDown") {
@@ -102,21 +130,64 @@ export function renderSidebar(container, { onCreateNote, onSelectNote }) {
 
       noteItem.onclick = () => sidebarApi.onSelectNote?.(note.id);
       listElement.appendChild(noteItem);
+
+      if (reSelect) {
+        //müsste hier hin (selectNextNoteAfterDelete)?
+      }
     });
+  }
+
+  function reSelectAfterDelete(lastIndex) {
+    // 1. Falls keine Notizen mehr in der Sidebar sind:
+    if (!sortedNotes || sortedNotes.length === 0) {
+      console.log("Keine Notizen mehr vorhanden.");
+      return;
+    }
+
+    // 2. Index absichern:
+    // Wenn das letzte Element gelöscht wurde, nimm das neue letzte Element.
+    let targetIndex = lastIndex;
+    if (targetIndex >= sortedNotes.length) {
+      targetIndex = sortedNotes.length - 1;
+    }
+    if (targetIndex < 0) targetIndex = 0;
+
+    // 3. Nächste Notiz aus der aktuellen (sortierten) Liste holen
+    const nextNote = sortedNotes[targetIndex];
+
+    if (nextNote && nextNote.id !== undefined) {
+      {
+        let nextNoteItem = document.getElementById(
+          `sidebar-note-item-${nextNote.id}`,
+        );
+
+        nextNoteItem?.click();
+
+        // Scrollt in der Sidebar zur neuen Notiz
+        setTimeout(() => {
+          const item = document.getElementById(
+            `sidebar-note-item-${nextNote.id}`,
+          );
+          item?.scrollIntoView({ block: "nearest" });
+        }, 50);
+      }
+      myNotes: listElement;
+    }
   }
 
   sortSelect.onchange = () => updateList();
 
   return sidebarApi;
-  return {
-    /**
-     * Setzt die Liste der Notizen neu und rendert die Sidebar neu
-     * @param {Array} notesList - Array von Notiz-Objekten [{id, title, createdAt, ...}]
-     */
-    onSelectNote: null,
-    setNotes(notesList) {
-      currentNotes = notesList;
-      updateList();
-    },
-  };
+  // return {
+  //   /**
+  //    * Setzt die Liste der Notizen neu und rendert die Sidebar neu
+  //    * @param {Array} notesList - Array von Notiz-Objekten [{id, title, createdAt, ...}]
+  //    */
+  //   onSelectNote: null,
+  //   setNotes(notesList) {
+  //     currentNotes = notesList;
+  //     updateList();
+
+  //   },
+  // };
 }

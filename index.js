@@ -2,6 +2,7 @@ import { renderSidebar } from "./Controls/sidebar.js";
 import { renderNoteEditor } from "./Controls/noteEditor.js";
 
 let selectedNoteId = null;
+let lastSelectedNoteIndex = -1;
 //Todo Next: check LocalStorage + If Delete select next Node
 const defaultNotes = [
   {
@@ -25,6 +26,24 @@ function saveNotes() {
   localStorage.setItem("myNotes", JSON.stringify(myNotes));
 }
 
+window.addEventListener("keydown", (e) => {
+  // 1. Korrektur: ctrlKey und metaKey richtig geschrieben
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+
+    console.log("save");
+
+    let saveBtn = document.getElementById("note-editor-save-btn");
+    if (saveBtn) {
+      let title = document.getElementById("note-editor-title")?.value;
+      let content = document.getElementById("note-editor-content")?.value;
+      console.log("saveBtn found", title, content);
+      saveBtn.click(title, content);
+    }
+  }
+});
+
+//DOMContentLoaded
 document.addEventListener("DOMContentLoaded", () => {
   const appContainer = document.getElementById("appContainer");
 
@@ -40,6 +59,11 @@ document.addEventListener("DOMContentLoaded", () => {
       sidebar.setNotes(myNotes);
       saveNotes();
       sidebar.onSelectNote(newNode.id);
+      let titleField = document.getElementById("note-editor-title");
+      titleField.focus();
+      timeout = setTimeout(function () {
+        titleField.select();
+      }, 100);
     },
   });
 
@@ -62,7 +86,8 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     onDelete: () => {
       myNotes = myNotes.filter((note) => note.id !== editor.selectedId);
-      sidebar.setNotes(myNotes);
+
+      sidebar.afterDeletedNote(editor.selectedId, myNotes);
       saveNotes();
     },
   });
@@ -73,17 +98,20 @@ document.addEventListener("DOMContentLoaded", () => {
     editor.SetSelectedNote(selectedNote);
     setSelectedBackgroundColor(noteId);
   };
-});
 
-function setSelectedBackgroundColor(noteId) {
-  const noteItem = document.getElementById(`sidebar-note-item-${noteId}`);
-  noteItem.classList.add("selected");
+  function setSelectedBackgroundColor(noteId) {
+    console.log("setSelectedBackgroundColor", noteId);
+    const noteItem = document.getElementById(`sidebar-note-item-${noteId}`);
+    console.log("setSelectedBackgroundColor → noteItem", noteItem);
+    noteItem.classList?.add("selected");
 
-  if (selectedNoteId) {
-    const selectedNoteItem = document.getElementById(
-      `sidebar-note-item-${selectedNoteId}`,
-    );
-    selectedNoteItem.classList.remove("selected");
+    if (selectedNoteId) {
+      const selectedNoteItem = document.getElementById(
+        `sidebar-note-item-${selectedNoteId}`,
+      );
+
+      if (selectedNoteItem) selectedNoteItem.classList.remove("selected");
+    }
+    selectedNoteId = noteId;
   }
-  selectedNoteId = noteId;
-}
+});
