@@ -2,7 +2,6 @@ import { renderSidebar } from "./Controls/sidebar.js";
 import { renderNoteEditor } from "./Controls/noteEditor.js";
 
 let selectedNoteId = null;
-let lastSelectedNoteIndex = -1;
 //Todo Next: check LocalStorage + If Delete select next Node
 const defaultNotes = [
   {
@@ -51,7 +50,8 @@ document.addEventListener("DOMContentLoaded", () => {
     onCreateNote: () => {
       let newNode = {
         id: crypto.randomUUID(),
-        title: "Neue Notiz",
+        title: null, //"Neue Notiz",
+        noteContent: null,
         createdAt: new Date().toISOString(),
       };
 
@@ -61,7 +61,7 @@ document.addEventListener("DOMContentLoaded", () => {
       sidebar.onSelectNote(newNode.id);
       let titleField = document.getElementById("note-editor-title");
       titleField.focus();
-      timeout = setTimeout(function () {
+      setTimeout(function () {
         titleField.select();
       }, 100);
     },
@@ -81,8 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
         existingNote.noteContent = content;
       }
       sidebar.setNotes(myNotes);
-
-      localStorage.setItem("myNotes", JSON.stringify(myNotes));
+      saveNotes();
     },
     onDelete: () => {
       myNotes = myNotes.filter((note) => note.id !== editor.selectedId);
@@ -95,6 +94,7 @@ document.addEventListener("DOMContentLoaded", () => {
   sidebar.onSelectNote = (noteId) => {
     console.log("Todo: einfärben onSelectNote", noteId);
     const selectedNote = myNotes.find((note) => note.id === noteId);
+    editor.btnSave.click(selectedNote.title, selectedNote.noteContent);
     editor.SetSelectedNote(selectedNote);
     setSelectedBackgroundColor(noteId);
   };
@@ -114,4 +114,22 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     selectedNoteId = noteId;
   }
+
+  //Das könte man noch umbauen, so dass die Kern-funktion in der sidebar.js ist und auch beim umsortieren das oberste Element ausgewählt wird
+  function selectFirstVisibleNote() {
+    const noteList = document.getElementById("note-list");
+
+    const firstNote = noteList.querySelector(".note-item");
+
+    if (firstNote) {
+      noteList.querySelectorAll(".note-item").forEach((item) => {
+        item.classList.remove("selected");
+      });
+
+      firstNote.classList.add("selected");
+
+      firstNote.click();
+    }
+  }
+  selectFirstVisibleNote();
 });

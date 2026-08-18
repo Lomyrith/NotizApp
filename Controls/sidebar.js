@@ -10,9 +10,8 @@ function createElement(tag, className, textContent = "") {
  * @param {HTMLElement} container - Das Eltern-Element (z.B. <aside id="sidebar"></aside>)
  * @param {Object} options - Events und Konfiguration
  * @param {Function} options.onCreateNote - Callback, wenn "Neue Notiz" geklickt wird
- * @param {Function} options.onSelectNote - Callback, wenn eine Notiz ausgewählt wird
  */
-export function renderSidebar(container, { onCreateNote, onSelectNote }) {
+export function renderSidebar(container, { onCreateNote }) {
   container.innerHTML = ""; // Container leeren
 
   const sidebarContainer = createElement("div", "sidebarContainer");
@@ -36,17 +35,21 @@ export function renderSidebar(container, { onCreateNote, onSelectNote }) {
   sortSelect.appendChild(optionDateUp);
   sortSelect.appendChild(optionName);
   sortContainer.appendChild(sortSelect);
-  createSidebarHeader.appendChild(sortContainer);
 
-  const createBtn = createElement(
-    "button",
-    "btn-create-new-note",
-    "+ Neue Notiz",
-  );
+  const createBtn = createElement("button", "btn-create-new-note");
+  createBtn.innerHTML = `
+  <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <line x1="12" y1="5" x2="12" y2="19"></line>
+  <line x1="5" y1="12" x2="19" y2="12"></line>
+  </svg>
+  <span>Neue Notiz</span>`;
   createBtn.onclick = () => onCreateNote();
-  createSidebarHeader.appendChild(createBtn);
 
   const listElement = createElement("ul", "note-list");
+  listElement.id = "note-list";
+
+  createSidebarHeader.appendChild(createBtn);
+  createSidebarHeader.appendChild(sortContainer);
   sidebarContainer.appendChild(listElement);
 
   let currentNotes = [];
@@ -58,7 +61,6 @@ export function renderSidebar(container, { onCreateNote, onSelectNote }) {
       currentNotes = notesList;
       updateList();
     },
-    myNotes: listElement,
     afterDeletedNote(deletedNoteId, updatedNotesList) {
       let targetIndex = sortedNotes.findIndex((n) => n.id === deletedNoteId);
 
@@ -90,12 +92,11 @@ export function renderSidebar(container, { onCreateNote, onSelectNote }) {
     },
   };
 
-  function updateList(reSelect = false) {
+  function updateList() {
     console.log("updateList");
     listElement.innerHTML = "";
     const sortBy = sortSelect.value;
 
-    // Kopie der Notizen sortieren
     sortedNotes = [...currentNotes].sort((a, b) => {
       if (sortBy === "name") {
         return a.title.localeCompare(b.title);
@@ -130,29 +131,21 @@ export function renderSidebar(container, { onCreateNote, onSelectNote }) {
 
       noteItem.onclick = () => sidebarApi.onSelectNote?.(note.id);
       listElement.appendChild(noteItem);
-
-      if (reSelect) {
-        //müsste hier hin (selectNextNoteAfterDelete)?
-      }
     });
   }
 
   function reSelectAfterDelete(lastIndex) {
-    // 1. Falls keine Notizen mehr in der Sidebar sind:
     if (!sortedNotes || sortedNotes.length === 0) {
       console.log("Keine Notizen mehr vorhanden.");
       return;
     }
 
-    // 2. Index absichern:
-    // Wenn das letzte Element gelöscht wurde, nimm das neue letzte Element.
     let targetIndex = lastIndex;
     if (targetIndex >= sortedNotes.length) {
       targetIndex = sortedNotes.length - 1;
     }
     if (targetIndex < 0) targetIndex = 0;
 
-    // 3. Nächste Notiz aus der aktuellen (sortierten) Liste holen
     const nextNote = sortedNotes[targetIndex];
 
     if (nextNote && nextNote.id !== undefined) {
@@ -163,7 +156,6 @@ export function renderSidebar(container, { onCreateNote, onSelectNote }) {
 
         nextNoteItem?.click();
 
-        // Scrollt in der Sidebar zur neuen Notiz
         setTimeout(() => {
           const item = document.getElementById(
             `sidebar-note-item-${nextNote.id}`,
@@ -178,16 +170,4 @@ export function renderSidebar(container, { onCreateNote, onSelectNote }) {
   sortSelect.onchange = () => updateList();
 
   return sidebarApi;
-  // return {
-  //   /**
-  //    * Setzt die Liste der Notizen neu und rendert die Sidebar neu
-  //    * @param {Array} notesList - Array von Notiz-Objekten [{id, title, createdAt, ...}]
-  //    */
-  //   onSelectNote: null,
-  //   setNotes(notesList) {
-  //     currentNotes = notesList;
-  //     updateList();
-
-  //   },
-  // };
 }
