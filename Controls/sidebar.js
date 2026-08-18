@@ -112,18 +112,12 @@ export function renderSidebar(container, { onCreateNote }) {
     sortedNotes.forEach((note) => {
       const noteItem = createElement("div", "note-item");
       noteItem.id = `sidebar-note-item-${note.id}`;
-      const titleSpan = createElement(
-        "span",
-        "note-item-title",
-        note.title || "N/A",
-      );
-      const dateSpan = createElement(
-        "span",
-        "note-item-date",
-        new Date(note.createdAt).toLocaleDateString(),
-      );
+      const titleSpan = createElement("span", "note-item-title");
+      titleSpan.textContent = note.title || "N/A";
+      const dateSpan = createElement("span", "note-item-date");
+      dateSpan.textContent = new Date(note.createdAt).toLocaleDateString();
       const noteContent = createElement("div", "note-item-content");
-      noteContent.innerHTML = note.noteContent;
+      noteContent.textContent = note.noteContent;
 
       noteItem.appendChild(titleSpan);
       noteItem.appendChild(noteContent);

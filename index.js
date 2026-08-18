@@ -77,8 +77,8 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       console.log(existingNote);
       if (existingNote) {
-        existingNote.title = title;
-        existingNote.noteContent = content;
+        existingNote.title = escape(title);
+        existingNote.noteContent = escape(content);
       }
       sidebar.setNotes(myNotes);
       saveNotes();
@@ -133,3 +133,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   selectFirstVisibleNote();
 });
+
+function escape(htmlStr) {
+  return htmlStr;
+  // .replace(/&/g, "&amp;")
+  // .replace(/</g, "&lt;")
+  // .replace(/>/g, "&gt;")
+  // .replace(/"/g, "&quot;")
+  // .replace(/'/g, "&#39;");
+}
